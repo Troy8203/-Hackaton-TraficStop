@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@import "heroui-native/styles";
+
+/* End-user path: heroui-native lives in the project's node_modules, one
+   level up from this src/global.css file. */
+@source '../node_modules/heroui-native/lib';
+
+/* Fonts */
+@utility font-normal {
+   font-weight: 400;
+   font-family: 'Manrope';
+}
+
+@utility font-medium {
+   font-weight: 500;
+   font-family: 'Manrope';
+}
+
+@utility font-semibold {
+   font-weight: 600;
+   font-family: 'Manrope';
+}
+
+@utility font-bold {
+   font-weight: 700;
+   font-family: 'Manrope';
+}
+
+@theme {
+   /* Primitive Colors (Do not change between light and dark) */
+   --white: oklch(100% 0 0);
+   --black: oklch(0% 0 0);
+   --snow: oklch(0.9911 0 0);
+   --eclipse: oklch(0.2103 0.0059 285.89);
+
+   /* Border */
+   --border-width: 1px;
+   --field-border-width: 0px;
+
+   /* Base radius */
+   --radius: 0.5rem;
+   --field-radius: calc(var(--radius) * 1.5);
+
+   /* Opacity */
+   --opacity-disabled: 0.5;
+
+   /* Fonts */
+   /* --font-sans: 'Manrope';
+   --font-display: 'SmokyBurger'; */
+}
+
+@layer theme {
+   :root {
+      --gray-50: oklch(0.98 0 0);
+      --gray-100: oklch(0.95 0 0);
+      --gray-200: oklch(0.90 0 0);
+      --gray-300: oklch(0.80 0 0);
+      --gray-600: oklch(0.40 0 0);
+      --gray-800: oklch(0.20 0 0);
+      --gray-900: oklch(0.12 0 0);
+
+      --radius: 0.5rem;
+      --field-radius: calc(var(--radius) * 1.5);
+
+      --accent-base: oklch(79.171% 0.16292 82.439);
+      --accent-base-foreground: oklch(42% 0.095 57.708);
+
+      --success-base: oklch(80.922% 0.1729 161.268);
+      --success-base-foreground: oklch(27.519% 0.05398 170.898);
+      --warning-base: oklch(82.722% 0.1619 82.961);
+      --warning-base-foreground: oklch(27.565% 0.07344 44.064);
+      --danger-base: oklch(63.066% 0.194 29.425);
+      --danger-base-foreground: oklch(26.217% 0.07828 29.106);
+
+      @variant light {
+         /* Base Colors */
+         --background: oklch(97.02% 0.0000 0.00);
+         --foreground: oklch(21.03% 0.0000 0.00);
+
+         /* Surface: Used for non-overlay components (cards, accordions, disclosure groups) */
+         --surface: oklch(100.00% 0.0000 0.00);
+         --surface-foreground: oklch(21.03% 0.0000 0.00);
+
+         --surface-secondary: oklch(95.24% 0.0000 0.00);
+         --surface-secondary-foreground: oklch(21.03% 0.0000 0.00);
+
+         --surface-tertiary: oklch(93.73% 0.0000 0.00);
+         --surface-tertiary-foreground: oklch(21.03% 0.0000 0.00);
+
+         /* Overlay: Used for floating/overlay components (dialogs, popovers, modals, menus) */
+         --overlay: oklch(100.00% 0.0000 0.00);
+         --overlay-foreground: oklch(21.03% 0.0000 0.00);
+         --backdrop: oklch(0% 0 0 / 5%);
+
+         --muted: oklch(55.17% 0.0000 0.00);
+
+         --default: oklch(94% 0.001 286.375);
+         --default-foreground: var(--eclipse);
+
+         --accent: oklch(0 0 0);
+         --accent-foreground: oklch(99.11% 0 0);
+
+         /* Form Fields */
+         --field-background: oklch(100.00% 0.0000 0.00);
+         --field-foreground: oklch(21.03% 0.0000 0.00);
+         --field-placeholder: oklch(55.17% 0.0000 0.00);
+         --field-border: transparent;
+         /* no border by default on form fields */
+
+         /* Status Colors */
+         --success: oklch(73.459% 0.08539 180.989);
+         --success-foreground: oklch(30% 0.085 180.989);
+
+         --warning: oklch(89.924% 0.16184 95.3);
+         --warning-foreground: oklch(49.1% 0.162 95.300);
+
+         --danger: oklch(0.6532 0.2328 25.74);
+         --danger-foreground: var(--snow);
+
+         /* Component Colors */
+         --segment: oklch(100.00% 0.0000 0.00);
+         --segment-foreground: oklch(21.03% 0.0000 0.00);
+
+         /* Misc Colors */
+         --border: oklch(90.00% 0.0000 0.00);
+         --separator: oklch(92.00% 0.0000 0.00);
+         --focus: oklch(0 0 0);
+         --link: var(--foreground);
+
+         /* Shadows */
+         --surface-shadow:
+            0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+            0 0 1px 0 rgba(0, 0, 0, 0.06);
+         --overlay-shadow:
+            0 2px 8px 0 rgba(0, 0, 0, 0.02), 0 -6px 12px 0 rgba(0, 0, 0, 0.01),
+            0 14px 28px 0 rgba(0, 0, 0, 0.03);
+         --field-shadow:
+            0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+            0 0 1px 0 rgba(0, 0, 0, 0.06);
+      }
+
+      @variant dark {
+         /* Base Colors */
+         --background: oklch(12.00% 0.0000 0.00);
+         --foreground: oklch(99.11% 0.0000 0.00);
+
+         /* Surface: Used for non-overlay components (cards, accordions, disclosure groups) */
+         --surface: oklch(21.03% 0.0000 0.00);
+         --surface-foreground: oklch(99.11% 0.0000 0.00);
+
+         --surface-secondary: oklch(25.70% 0.0000 0.00);
+         --surface-secondary-foreground: oklch(99.11% 0.0000 0.00);
+
+         --surface-tertiary: oklch(27.21% 0.0000 0.00);
+         --surface-tertiary-foreground: oklch(99.11% 0.0000 0.00);
+
+         /* Overlay: Used for floating/overlay components (dialogs, popovers, modals, menus) - lighter for contrast */
+         --overlay: oklch(21.03% 0.0000 0.00);
+         --overlay-foreground: oklch(99.11% 0.0000 0.00);
+         --backdrop: oklch(100% 0 0 / 5%);
+
+         --muted: oklch(70.50% 0.0000 0.00);
+
+         --default: oklch(27.40% 0.0000 0.00);
+         --default-foreground: oklch(99.11% 0 0);
+
+         --accent: oklch(0.9848 0 0);
+         --accent-foreground: oklch(15% 0.0000 0.00);
+
+         /* Form Field Defaults - Colors (only the ones that are different from light theme) */
+         --field-background: oklch(21.03% 0.0000 0.00);
+         --field-foreground: oklch(99.11% 0.0000 0.00);
+         --field-placeholder: oklch(70.50% 0.0000 0.00);
+         --field-border: transparent;
+         /* no border by default on form fields */
+
+         /* Status Colors */
+         --success: oklch(73.459% 0.08539 180.989);
+         --success-foreground: oklch(30% 0.085 180.989);
+
+         --warning: oklch(89.924% 0.16184 95.3);
+         --warning-foreground: oklch(49.1% 0.162 95.300);
+
+         --danger: oklch(72.176% 0.1728 26.355);
+         --danger-foreground: oklch(34.2% 0.173 26.355);
+
+         /* Component Colors */
+         --segment: oklch(0.3964 0.01 285.93);
+         --segment-foreground: var(--foreground);
+
+         /* Misc Colors */
+         --border: oklch(28% 0.006 286.033);
+         --separator: oklch(25.00% 0.0000 0.00);
+         --focus: oklch(0.9848 0 0);
+         --link: var(--foreground);
+
+         /* Shadows */
+         --surface-shadow: 0 0 0 0 transparent inset;
+         /* No shadow on dark mode */
+         --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+         --field-shadow: 0 0 0 0 transparent inset;
+         /* Transparent shadow to allow ring utilities to work */
+      }
+   }
+}
