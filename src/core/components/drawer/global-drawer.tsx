@@ -12,7 +12,6 @@ export default function GlobalDrawer() {
 	useEffect(() => {
 		if (!isOpen) setIsLoading(false);
 	}, [isOpen]);
-	if (!isOpen) return null;
 
 	const current = DRAWER_REGISTRY[type];
 	const SelectedComponent = current?.component;

@@ -8,12 +8,16 @@ import {
 	UserLocation,
 } from "@maplibre/maplibre-react-native";
 import { Button, Menu, Typography } from "heroui-native";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
+import { useDialogStore } from "@/core/components/dialog/dialog.store";
 import Icon from "@/core/components/icon";
 import { Env } from "@/shared/config/env";
+import { Dialogs } from "@/shared/constants/dialog.registry";
 import { Icons } from "@/shared/constants/icons/icons";
 import type { Place } from "./geocoding";
+import type { PlacePickerField } from "./place-picker.dialog";
+import { useRoutesStore } from "./routes.store";
 
 const INITIAL_CENTER: [number, number] = [-68.1339538, -16.4954001];
 const INITIAL_ZOOM = 14;
@@ -34,9 +38,9 @@ function boundsOf(a: [number, number], b: [number, number]): LngLatBounds {
 export default function MapsView() {
 	const cameraRef = useRef<CameraRef>(null);
 	const [isLocating, setIsLocating] = useState(false);
-	const [origin, setOrigin] = useState<Place | null>(null);
-	const [destination, setDestination] = useState<Place | null>(null);
-
+	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const { origin, destination } = useRoutesStore();
+	const { openDialog } = useDialogStore();
 
 	const handleLocateMe = async () => {
 		if (isLocating) return;
@@ -59,36 +63,40 @@ export default function MapsView() {
 		}
 	};
 
-	const focusCamera = (
-		nextOrigin: Place | null,
-		nextDestination: Place | null,
-	) => {
-		if (nextOrigin && nextDestination) {
-			cameraRef.current?.fitBounds(
-				boundsOf(nextOrigin.lngLat, nextDestination.lngLat),
-				{ padding: { top: 140, left: 40, right: 40, bottom: 80 } },
-			);
-			return;
-		}
+	const focusCamera = useCallback(
+		(nextOrigin: Place | null, nextDestination: Place | null) => {
+			if (nextOrigin && nextDestination) {
+				cameraRef.current?.fitBounds(
+					boundsOf(nextOrigin.lngLat, nextDestination.lngLat),
+					{ padding: { top: 140, left: 40, right: 40, bottom: 80 } },
+				);
+				return;
+			}
 
-		const single = nextOrigin ?? nextDestination;
-		if (single) {
-			cameraRef.current?.flyTo({
-				center: single.lngLat,
-				zoom: SELECT_ZOOM,
-				duration: 1000,
-			});
-		}
-	};
+			const single = nextOrigin ?? nextDestination;
+			if (single) {
+				cameraRef.current?.flyTo({
+					center: single.lngLat,
+					zoom: SELECT_ZOOM,
+					duration: 1000,
+				});
+			}
+		},
+		[],
+	);
 
-	const handleSelectOrigin = (place: Place) => {
-		setOrigin(place);
-		focusCamera(place, destination);
-	};
+	useEffect(() => {
+		focusCamera(origin, destination);
+	}, [origin, destination, focusCamera]);
 
-	const handleSelectDestination = (place: Place) => {
-		setDestination(place);
-		focusCamera(origin, place);
+	const openPlacePicker = (field: PlacePickerField) => {
+		setIsMenuOpen(false);
+		openDialog(Dialogs.PLACE_PICKER, {
+			data: { field },
+			title: field === "origin" ? "Origen" : "Destino",
+			hideFooter: true,
+			showCloseButton: true,
+		});
 	};
 
 	return (
@@ -114,7 +122,11 @@ export default function MapsView() {
 				)}
 			</MapLibreMap>
 
-			<Menu className="absolute top-2 left-2">
+			<Menu
+				className="absolute top-2 left-2"
+				isOpen={isMenuOpen}
+				onOpenChange={setIsMenuOpen}
+			>
 				<Menu.Trigger asChild>
 					<Button className="bg-surface size-11" isIconOnly variant="secondary">
 						<Icon icon={Icons.MENU} size={22} />
@@ -122,18 +134,37 @@ export default function MapsView() {
 				</Menu.Trigger>
 				<Menu.Portal>
 					<Menu.Overlay />
-					<Menu.Content presentation="popover" width={"full"} placement="bottom" avoidCollisions={true}>
+					<Menu.Content
+						presentation="popover"
+						width={"full"}
+						placement="bottom"
+						avoidCollisions={true}
+					>
 						<Menu.Label>
-							<Typography className="font-bold" >Planea tu viaje</Typography>
+							<Typography className="font-bold">Planea tu viaje</Typography>
 						</Menu.Label>
-						<Button className="w-full" variant="ghost" size="sm">
+						<Button
+							className="w-full"
+							variant="ghost"
+							size="sm"
+							onPress={() => openPlacePicker("origin")}
+						>
 							<Icon icon={Icons.LOCATE} />
-							<Typography type="body" className="flex-1">Origen</Typography>
+							<Typography type="body" className="flex-1" truncate>
+								{origin?.label ?? "Origen"}
+							</Typography>
 						</Button>
 						<View className="w-full flex-row items-center pr-1">
-							<Button className="flex-1" variant="ghost" size="sm">
+							<Button
+								className="flex-1"
+								variant="ghost"
+								size="sm"
+								onPress={() => openPlacePicker("destination")}
+							>
 								<Icon icon={Icons.PIN_MAP} />
-								<Typography type="body" className="flex-1">Destino</Typography>
+								<Typography type="body" className="flex-1" truncate>
+									{destination?.label ?? "Destino"}
+								</Typography>
 							</Button>
 							<Button variant="primary" isIconOnly size="sm">
 								<Icon className="text-accent-foreground" icon={Icons.CHECK} />
@@ -147,7 +178,8 @@ export default function MapsView() {
 				isIconOnly
 				isDisabled={isLocating}
 				className="absolute bottom-6 right-2 bg-surface size-11"
-				onPress={handleLocateMe}>
+				onPress={handleLocateMe}
+			>
 				<Icon icon={Icons.LOCATE} />
 			</Button>
 		</View>
