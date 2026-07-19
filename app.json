@@ -1,7 +1,7 @@
 {
 	"expo": {
 		"name": "Transit Stop",
-		"slug": "transit-stop",
+		"slug": "traffic",
 		"version": "0.0.0",
 		"orientation": "portrait",
 		"icon": "./assets/images/icon.png",

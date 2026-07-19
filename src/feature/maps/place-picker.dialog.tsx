@@ -1,6 +1,7 @@
 import { Button, SearchField, Spinner, Typography } from "heroui-native";
 import { useEffect, useRef } from "react";
-import { Keyboard, Pressable, ScrollView, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
+import { ScrollView } from "react-native-gesture-handler";
 import type { DialogPropsData } from "@/core/components/dialog/dialog.types";
 import Icon from "@/core/components/icon";
 import { Icons } from "@/shared/constants/icons/icons";
