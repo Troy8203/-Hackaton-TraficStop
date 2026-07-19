@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useConnectionErrorToast } from "@/core/hooks/useConnectionErrorToast";
 import { type Place, searchPlaces, searchStops } from "./geocoding";
 
 const DEBOUNCE_MS = 350;
@@ -7,6 +8,7 @@ export function usePlaceSearch(bias: [number, number]) {
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState<Place[]>([]);
 	const [isLoading, setIsLoading] = useState(false);
+	const showConnectionError = useConnectionErrorToast();
 
 	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const abortRef = useRef<AbortController | null>(null);
@@ -44,6 +46,9 @@ export function usePlaceSearch(bias: [number, number]) {
 				if (stops.status === "rejected") {
 					console.error("[otp] fetch failed:", stops.reason);
 				}
+				if (places.status === "rejected" || stops.status === "rejected") {
+					showConnectionError();
+				}
 			}
 
 			if (!controller.signal.aborted) {
@@ -64,7 +69,7 @@ export function usePlaceSearch(bias: [number, number]) {
 		return () => {
 			if (debounceRef.current) clearTimeout(debounceRef.current);
 		};
-	}, [query]);
+	}, [query, showConnectionError]);
 
 	const clear = useCallback(() => {
 		debounceRef.current && clearTimeout(debounceRef.current);

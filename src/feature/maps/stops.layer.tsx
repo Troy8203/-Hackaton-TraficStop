@@ -1,12 +1,14 @@
 import { GeoJSONSource, Layer } from "@maplibre/maplibre-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { apolloClient } from "@/core/graphql/apollo.client";
+import { useConnectionErrorToast } from "@/core/hooks/useConnectionErrorToast";
 import { ALL_STOPS_QUERY, type OtpStop } from "./otp.queries";
 
 const STOPS_MIN_ZOOM = 13;
 
 export default function StopsLayer() {
 	const [stops, setStops] = useState<OtpStop[]>([]);
+	const showConnectionError = useConnectionErrorToast();
 
 	useEffect(() => {
 		let isActive = true;
@@ -21,12 +23,13 @@ export default function StopsLayer() {
 			})
 			.catch((error) => {
 				console.error("[otp] stops failed:", error);
+				if (isActive) showConnectionError();
 			});
 
 		return () => {
 			isActive = false;
 		};
-	}, []);
+	}, [showConnectionError]);
 
 	const featureCollection = useMemo<GeoJSON.FeatureCollection>(
 		() => ({

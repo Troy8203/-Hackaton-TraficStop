@@ -1,6 +1,7 @@
 import { GeoJSONSource, Layer } from "@maplibre/maplibre-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { apolloClient } from "@/core/graphql/apollo.client";
+import { useConnectionErrorToast } from "@/core/hooks/useConnectionErrorToast";
 import { ALL_ROUTES_GEOMETRY_QUERY, type OtpRoute } from "./otp.queries";
 import { gtfsColor } from "./otp-geometry";
 
@@ -10,6 +11,7 @@ export default function TransitLinesLayer({
 	dimmed?: boolean;
 }) {
 	const [routes, setRoutes] = useState<OtpRoute[]>([]);
+	const showConnectionError = useConnectionErrorToast();
 
 	useEffect(() => {
 		let isActive = true;
@@ -26,12 +28,13 @@ export default function TransitLinesLayer({
 			})
 			.catch((error) => {
 				console.error("[otp] routes geometry failed:", error);
+				if (isActive) showConnectionError();
 			});
 
 		return () => {
 			isActive = false;
 		};
-	}, []);
+	}, [showConnectionError]);
 
 	const featureCollection = useMemo<GeoJSON.FeatureCollection>(() => {
 		const features: GeoJSON.Feature[] = [];
