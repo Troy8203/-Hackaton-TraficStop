@@ -10,22 +10,22 @@
 /* Fonts */
 @utility font-normal {
    font-weight: 400;
-   font-family: 'Manrope';
+   font-family: 'Vercetti';
 }
 
 @utility font-medium {
    font-weight: 500;
-   font-family: 'Manrope';
+   font-family: 'Vercetti';
 }
 
 @utility font-semibold {
    font-weight: 600;
-   font-family: 'Manrope';
+   font-family: 'Vercetti';
 }
 
 @utility font-bold {
    font-weight: 700;
-   font-family: 'Manrope';
+   font-family: 'Vercetti';
 }
 
 @theme {
@@ -47,7 +47,7 @@
    --opacity-disabled: 0.5;
 
    /* Fonts */
-   /* --font-sans: 'Manrope';
+   /* --font-sans: 'Vercetti';
    --font-display: 'SmokyBurger'; */
 }
 

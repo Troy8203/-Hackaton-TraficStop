@@ -7,7 +7,7 @@ import Provider from "@/core/components/provider";
 
 export default function RootLayout(): JSX.Element | null {
 	const [fontsLoaded] = useFonts({
-		Manrope: require("../../assets/fonts/Manrope.ttf"),
+		Vercetti: require("../../assets/fonts/Vercetti.ttf"),
 	});
 
 	if (!fontsLoaded) return null;
