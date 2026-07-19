@@ -1,6 +1,6 @@
 import { Button, SearchField, Spinner, Typography } from "heroui-native";
 import { useEffect, useRef } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Keyboard, Pressable, ScrollView, View } from "react-native";
 import type { DialogPropsData } from "@/core/components/dialog/dialog.types";
 import Icon from "@/core/components/icon";
 import { Icons } from "@/shared/constants/icons/icons";
@@ -29,6 +29,14 @@ export default function PlacePickerDialog({
 	const bias =
 		current?.lngLat ?? origin?.lngLat ?? destination?.lngLat ?? DEFAULT_BIAS;
 	const { query, setQuery, results, isLoading } = usePlaceSearch(bias);
+
+	// Dismiss the keyboard when the dialog closes (the global dialog unmounts
+	// this component on close).
+	useEffect(() => {
+		return () => {
+			Keyboard.dismiss();
+		};
+	}, []);
 
 	const prefilled = useRef(false);
 	useEffect(() => {
@@ -62,7 +70,6 @@ export default function PlacePickerDialog({
 					<SearchField.Group>
 						<SearchField.SearchIcon />
 						<SearchField.Input
-							autoFocus
 							placeholder={
 								field === "origin" ? "Buscar origen" : "Buscar destino"
 							}
