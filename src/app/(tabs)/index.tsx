@@ -3,11 +3,7 @@ import HomeView from "@/feature/home/home.view";
 
 export default function Page() {
 	return (
-		<AppScreen
-			isStatic
-			title="home"
-			hideHeader
-		>
+		<AppScreen isStatic title="home" hideHeader>
 			<HomeView />
 		</AppScreen>
 	);

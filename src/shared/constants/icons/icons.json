@@ -1,11 +1,12 @@
 {
-    "ARROW_LEFT": "streamline-freehand:keyboard-arrow-return",
-    "ARROW_RIGHT": "pixel:angle-right",
-    "CHECK": "streamline-freehand:smiley-blessed",
-    "ERROR": "streamline-freehand:smiley-dizzy",
-    "HOME": "streamline-freehand:home",
-    "SCAN_FILE": "streamline-freehand:scanner",
-    "SEARCH": "streamline-freehand:search-magnifier",
-    "SETTINGS": "streamline-freehand:settings-cog",
-    "WARNING": "streamline-freehand:smiley-petrified"
+	"ARROW_LEFT": "streamline-freehand:keyboard-arrow-return",
+	"ARROW_RIGHT": "pixel:angle-right",
+	"CHECK": "streamline-freehand:smiley-blessed",
+	"ERROR": "streamline-freehand:smiley-dizzy",
+	"HOME": "streamline-freehand:home",
+	"LOCATE": "streamline-freehand:locate",
+	"SCAN_FILE": "streamline-freehand:scanner",
+	"SEARCH": "streamline-freehand:search-magnifier",
+	"SETTINGS": "streamline-freehand:settings-cog",
+	"WARNING": "streamline-freehand:smiley-petrified"
 }
