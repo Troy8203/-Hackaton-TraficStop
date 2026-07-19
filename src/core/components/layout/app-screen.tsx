@@ -48,14 +48,14 @@ export default function AppScreen({
 		};
 
 	return (
-		<View className={cn(className, "flex-1 bg-background flex gap-2")}>
+		<View className={cn("flex-1 bg-background flex gap-2", className)}>
 			{topContent ? (
 				topContent
 			) : hideHeader ? null : (
 				<View
 					className={cn(
-						classNames?.header,
 						"flex-row items-center justify-between relative gap-2 my-2",
+						classNames?.header
 					)}
 				>
 					{startHeader
@@ -73,9 +73,9 @@ export default function AppScreen({
 					<Typography.Heading
 						type="h2"
 						className={cn(
-							classNames?.title,
 							"flex-1",
 							!showBackButton && "pl-2",
+							classNames?.title
 						)}
 					>
 						{title}
@@ -84,7 +84,7 @@ export default function AppScreen({
 				</View>
 			)}
 			<ContentWrapper {...wrapperProps}>
-				<View className={cn(classNames?.content, "flex-1 mx-4")}>
+				<View className={cn("flex-1 mx-4", classNames?.content)}>
 					{children}
 				</View>
 			</ContentWrapper>

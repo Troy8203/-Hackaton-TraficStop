@@ -35,11 +35,15 @@ export function usePlaceSearch(bias: [number, number]) {
 				searchStops(query, controller.signal),
 			]);
 
-			if (places.status === "rejected") {
-				console.error("[geocoding] fetch failed:", places.reason);
-			}
-			if (stops.status === "rejected") {
-				console.error("[otp] fetch failed:", stops.reason);
+			// Un abort del debounce (tecla nueva) rechaza ambas promesas — no es
+			// un error real, no lo logueamos.
+			if (!controller.signal.aborted) {
+				if (places.status === "rejected") {
+					console.error("[geocoding] fetch failed:", places.reason);
+				}
+				if (stops.status === "rejected") {
+					console.error("[otp] fetch failed:", stops.reason);
+				}
 			}
 
 			if (!controller.signal.aborted) {

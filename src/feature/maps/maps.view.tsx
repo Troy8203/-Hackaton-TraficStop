@@ -7,20 +7,18 @@ import {
 	Marker,
 	UserLocation,
 } from "@maplibre/maplibre-react-native";
+import { Button, Menu, Typography } from "heroui-native";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "react-native";
 import Icon from "@/core/components/icon";
+import { Env } from "@/shared/config/env";
 import { Icons } from "@/shared/constants/icons/icons";
 import type { Place } from "./geocoding";
-import PlaceSearchSelect from "./place-search-select";
 
-const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 const INITIAL_CENTER: [number, number] = [-68.1339538, -16.4954001];
 const INITIAL_ZOOM = 14;
 const LOCATE_ZOOM = 15;
 const SELECT_ZOOM = 15;
-const LOCATE_ICON_COLOR = "#ff3b30";
 
 function boundsOf(a: [number, number], b: [number, number]): LngLatBounds {
 	const [lonA, latA] = a;
@@ -34,11 +32,11 @@ function boundsOf(a: [number, number], b: [number, number]): LngLatBounds {
 }
 
 export default function MapsView() {
-	const insets = useSafeAreaInsets();
 	const cameraRef = useRef<CameraRef>(null);
 	const [isLocating, setIsLocating] = useState(false);
 	const [origin, setOrigin] = useState<Place | null>(null);
 	const [destination, setDestination] = useState<Place | null>(null);
+
 
 	const handleLocateMe = async () => {
 		if (isLocating) return;
@@ -94,8 +92,8 @@ export default function MapsView() {
 	};
 
 	return (
-		<View className="flex-1 -mx-4 overflow-hidden">
-			<MapLibreMap style={{ flex: 1 }} mapStyle={MAP_STYLE}>
+		<View className="flex-1 overflow-hidden rounded-t-2xl">
+			<MapLibreMap style={{ flex: 1 }} mapStyle={Env.mapStyleUrl}>
 				<Camera
 					ref={cameraRef}
 					initialViewState={{ center: INITIAL_CENTER, zoom: INITIAL_ZOOM }}
@@ -116,39 +114,42 @@ export default function MapsView() {
 				)}
 			</MapLibreMap>
 
-			<View
-				className="absolute left-4 right-4 gap-2"
-				style={{ top: insets.top + 8 }}
-			>
-				<PlaceSearchSelect
-					placeholder="Punto de partida"
-					dotClassName="bg-green-500"
-					selected={origin}
-					bias={origin?.lngLat ?? INITIAL_CENTER}
-					onSelect={handleSelectOrigin}
-				/>
-				<PlaceSearchSelect
-					placeholder="Punto de llegada"
-					dotClassName="bg-red-500"
-					selected={destination}
-					bias={destination?.lngLat ?? origin?.lngLat ?? INITIAL_CENTER}
-					onSelect={handleSelectDestination}
-				/>
-			</View>
+			<Menu className="absolute top-2 left-2">
+				<Menu.Trigger asChild>
+					<Button className="bg-surface size-11" isIconOnly variant="secondary">
+						<Icon icon={Icons.MENU} size={22} />
+					</Button>
+				</Menu.Trigger>
+				<Menu.Portal>
+					<Menu.Overlay />
+					<Menu.Content presentation="popover" width={"full"} placement="bottom" avoidCollisions={true}>
+						<Menu.Label>
+							<Typography className="font-bold" >Planea tu viaje</Typography>
+						</Menu.Label>
+						<Button className="w-full" variant="ghost" size="sm">
+							<Icon icon={Icons.LOCATE} />
+							<Typography type="body" className="flex-1">Origen</Typography>
+						</Button>
+						<View className="w-full flex-row items-center pr-1">
+							<Button className="flex-1" variant="ghost" size="sm">
+								<Icon icon={Icons.PIN_MAP} />
+								<Typography type="body" className="flex-1">Destino</Typography>
+							</Button>
+							<Button variant="primary" isIconOnly size="sm">
+								<Icon className="text-accent-foreground" icon={Icons.CHECK} />
+							</Button>
+						</View>
+					</Menu.Content>
+				</Menu.Portal>
+			</Menu>
 
-			<Pressable
-				accessibilityRole="button"
-				accessibilityLabel="Ir a mi ubicación actual"
-				onPress={handleLocateMe}
-				className="absolute right-4 size-12 items-center justify-center rounded-full bg-surface shadow-lg active:opacity-70"
-				style={{ bottom: insets.bottom + 16 }}
-			>
-				{isLocating ? (
-					<ActivityIndicator size="small" color={LOCATE_ICON_COLOR} />
-				) : (
-					<Icon icon={Icons.LOCATE} size={22} color={LOCATE_ICON_COLOR} />
-				)}
-			</Pressable>
+			<Button
+				isIconOnly
+				isDisabled={isLocating}
+				className="absolute bottom-6 right-2 bg-surface size-11"
+				onPress={handleLocateMe}>
+				<Icon icon={Icons.LOCATE} />
+			</Button>
 		</View>
 	);
 }

@@ -1,3 +1,7 @@
+import { apolloClient } from "@/core/graphql/apollo.client";
+import { Env } from "@/shared/config/env";
+import { ALL_STOPS_QUERY, type OtpStop } from "./otp.queries";
+
 export type PlaceSource = "place" | "stop";
 
 export type Place = {
@@ -8,10 +12,6 @@ export type Place = {
 	source: PlaceSource;
 };
 
-const PHOTON_URL = "https://photon.komoot.io/api";
-// LAN IP of the dev machine — "localhost" would point to the phone itself.
-// Override with EXPO_PUBLIC_OTP_URL without touching code.
-const OTP_URL = process.env.EXPO_PUBLIC_OTP_URL ?? "http://192.168.100.96:8080";
 const MIN_QUERY_LENGTH = 3;
 const RESULT_LIMIT = 5;
 
@@ -32,19 +32,6 @@ type PhotonFeature = {
 
 type PhotonResponse = {
 	features?: PhotonFeature[];
-};
-
-type OtpStop = {
-	gtfsId: string;
-	name: string;
-	lat: number;
-	lon: number;
-};
-
-type OtpStopsResponse = {
-	data?: {
-		stops?: (OtpStop | null)[];
-	};
 };
 
 function buildLabel(properties: PhotonProperties): string {
@@ -87,11 +74,9 @@ export async function searchPlaces(
 		limit: String(RESULT_LIMIT),
 	});
 
-	const url = `${PHOTON_URL}?${params.toString()}`;
-	console.log("[geocoding] fetch:", url);
-
-	const response = await fetch(url, { signal });
-	console.log("[geocoding] status:", response.status);
+	const response = await fetch(`${Env.photonUrl}?${params.toString()}`, {
+		signal,
+	});
 
 	if (!response.ok) {
 		console.error("[geocoding] HTTP error:", response.status);
@@ -101,7 +86,7 @@ export async function searchPlaces(
 	const data: PhotonResponse = await response.json();
 	const features = data.features ?? [];
 
-	const places = features.map(
+	return features.map(
 		(feature, index): Place => ({
 			id: `p:${feature.properties.osm_id ?? index}`,
 			label: buildLabel(feature.properties),
@@ -110,59 +95,28 @@ export async function searchPlaces(
 			source: "place",
 		}),
 	);
-
-	console.log("[geocoding] results:", places.length, places);
-	return places;
 }
 
 // OTP's `stops(name:)` only matches name PREFIXES ("Av" finds "Av. Simón
 // Bolivar" but "simon" finds nothing), so instead we load the full stop list
-// once (~310 stops in this feed), cache it, and substring-filter locally.
-const ALL_STOPS_QUERY = `{
-	stops {
-		gtfsId
-		name
-		lat
-		lon
-	}
-}`;
+// once (~310 stops in this feed) and substring-filter locally. Apollo's
+// normalized cache (`cache-first`) keeps the list in memory after the first
+// request, so no manual caching is needed.
+async function loadStops(signal?: AbortSignal): Promise<OtpStop[]> {
+	const { data } = await apolloClient.query({
+		query: ALL_STOPS_QUERY,
+		fetchPolicy: "cache-first",
+		context: { fetchOptions: { signal } },
+	});
 
-let stopsCache: OtpStop[] | null = null;
+	return (data?.stops ?? []).filter((stop): stop is OtpStop => stop !== null);
+}
 
 function normalize(text: string): string {
 	return text
 		.toLowerCase()
 		.normalize("NFD")
 		.replace(/[\u0300-\u036f]/g, "");
-}
-
-async function loadStops(signal?: AbortSignal): Promise<OtpStop[]> {
-	if (stopsCache) return stopsCache;
-
-	const url = `${OTP_URL}/otp/gtfs/v1`;
-	console.log("[otp] fetch all stops:", url);
-
-	const response = await fetch(url, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ query: ALL_STOPS_QUERY }),
-		signal,
-	});
-	console.log("[otp] status:", response.status);
-
-	if (!response.ok) {
-		console.error("[otp] HTTP error:", response.status);
-		return [];
-	}
-
-	const data: OtpStopsResponse = await response.json();
-	const stops = (data.data?.stops ?? []).filter(
-		(stop): stop is OtpStop => stop !== null,
-	);
-
-	console.log("[otp] stops loaded:", stops.length);
-	stopsCache = stops;
-	return stops;
 }
 
 export async function searchStops(
@@ -175,7 +129,7 @@ export async function searchStops(
 	const stops = await loadStops(signal);
 	const needle = normalize(trimmed);
 
-	const places = stops
+	return stops
 		.filter((stop) => normalize(stop.name).includes(needle))
 		.slice(0, RESULT_LIMIT)
 		.map(
@@ -187,7 +141,4 @@ export async function searchStops(
 				source: "stop",
 			}),
 		);
-
-	console.log("[otp] results:", places.length, places);
-	return places;
 }

@@ -16,6 +16,7 @@
 		"biome:format": "bunx --bun @biomejs/biome format --write"
 	},
 	"dependencies": {
+		"@apollo/client": "^4.2.7",
 		"@expo/metro-runtime": "~57.0.6",
 		"@expo/vector-icons": "^15.0.3",
 		"@gorhom/bottom-sheet": "^5.2.14",
@@ -33,6 +34,7 @@
 		"expo-secure-store": "~57.0.1",
 		"expo-splash-screen": "~57.0.4",
 		"expo-status-bar": "~57.0.1",
+		"graphql": "^17.0.2",
 		"heroui-native": "^1.0.2",
 		"react": "19.2.3",
 		"react-dom": "19.2.3",

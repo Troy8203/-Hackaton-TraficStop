@@ -1,6 +1,6 @@
 import { router } from "expo-router";
-import { Typography } from "heroui-native";
-import { Pressable, View } from "react-native";
+import { Button, Menu, Typography } from "heroui-native";
+import { Pressable, Text, View } from "react-native";
 import Icon from "@/core/components/icon";
 import AppScreen from "@/core/components/layout/app-screen";
 import { Icons } from "@/shared/constants/icons/icons";
@@ -38,6 +38,27 @@ export default function HomePage() {
 					</Pressable>
 				))}
 			</View>
+
+			<Menu asChild>
+				<Menu.Trigger>
+					<Button isIconOnly>
+						<Icon icon={Icons.LOCATE} size={22} color="white" />
+					</Button>
+				</Menu.Trigger>
+				<Menu.Portal>
+					<Menu.Overlay />
+					<Menu.Content presentation="popover" width={260}>
+						<Menu.Label><Typography>Rutas</Typography></Menu.Label>
+						<Menu.Group>
+							<Menu.Item id="1">
+								<Menu.ItemIndicator />
+								<Menu.ItemTitle><Text>...</Text></Menu.ItemTitle>
+								<Menu.ItemDescription><Text>...</Text></Menu.ItemDescription>
+							</Menu.Item>
+						</Menu.Group>
+					</Menu.Content>
+				</Menu.Portal>
+			</Menu>
 		</AppScreen>
 	);
 }
