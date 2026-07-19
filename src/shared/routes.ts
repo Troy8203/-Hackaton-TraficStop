@@ -6,7 +6,7 @@ export const appRoutes = {
 	tabs: {
 		root: "/(tabs)",
 		home: "/(tabs)",
-		search: "/(tabs)/search",
+		maps: "/(tabs)/maps",
 		settings: "/(tabs)/settings",
 	},
 	auth: {
@@ -18,4 +18,4 @@ export type AppRoutePath =
 	| typeof appRoutes.onboarding.intro
 	| typeof appRoutes.auth.root
 	| typeof appRoutes.tabs.root
-	| typeof appRoutes.tabs.search;
+	| typeof appRoutes.tabs.maps;

@@ -32,11 +32,11 @@ export default function TabsLayout(): JSX.Element {
 				}}
 			/>
 			<Tabs.Screen
-				name="search"
+				name="maps"
 				options={{
-					title: "Search",
+					title: "Maps",
 					tabBarIcon: ({ color }) => (
-						<Icon icon={Icons.SEARCH} style={{ color }} />
+						<Icon icon={Icons.MAP} style={{ color }} />
 					),
 				}}
 			/>

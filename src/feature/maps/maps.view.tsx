@@ -33,7 +33,7 @@ function boundsOf(a: [number, number], b: [number, number]): LngLatBounds {
 	];
 }
 
-export default function HomeView() {
+export default function MapsView() {
 	const insets = useSafeAreaInsets();
 	const cameraRef = useRef<CameraRef>(null);
 	const [isLocating, setIsLocating] = useState(false);
