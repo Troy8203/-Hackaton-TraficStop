@@ -1,12 +1,12 @@
 {
-	"ARROW_LEFT": "streamline-freehand:keyboard-arrow-return",
-	"ARROW_RIGHT": "pixel:angle-right",
-	"CHECK": "streamline-freehand:smiley-blessed",
-	"ERROR": "streamline-freehand:smiley-dizzy",
-	"HOME": "streamline-freehand:home",
-	"LOCATE": "streamline-freehand:locate",
-	"SCAN_FILE": "streamline-freehand:scanner",
-	"SEARCH": "streamline-freehand:search-magnifier",
-	"SETTINGS": "streamline-freehand:settings-cog",
-	"WARNING": "streamline-freehand:smiley-petrified"
+	"ARROW_LEFT": "lucide:arrow-left",
+	"ARROW_RIGHT": "lucide:chevron-right",
+	"CHECK": "lucide:circle-check",
+	"ERROR": "lucide:circle-x",
+	"HOME": "lucide:house",
+	"LOCATE": "lucide:locate-fixed",
+	"SCAN_FILE": "lucide:scan-line",
+	"SEARCH": "lucide:search",
+	"SETTINGS": "lucide:settings",
+	"WARNING": "lucide:triangle-alert"
 }
