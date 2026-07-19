@@ -1,8 +1,11 @@
 {
 	"ARROW_LEFT": "lucide:arrow-left",
 	"ARROW_RIGHT": "lucide:chevron-right",
+	"BUS": "lucide:bus",
 	"CHECK": "lucide:check",
+	"CLOCK": "lucide:clock",
 	"ERROR": "lucide:circle-x",
+	"GONDOLA": "lucide:cable-car",
 	"HOME": "lucide:house",
 	"LOCATE": "lucide:locate-fixed",
 	"MAP": "lucide:map",
@@ -11,5 +14,6 @@
 	"SCAN_FILE": "lucide:scan-line",
 	"SEARCH": "lucide:search",
 	"SETTINGS": "lucide:settings",
+	"WALK": "lucide:footprints",
 	"WARNING": "lucide:triangle-alert"
 }

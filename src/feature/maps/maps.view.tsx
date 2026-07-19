@@ -7,17 +7,21 @@ import {
 	Marker,
 	UserLocation,
 } from "@maplibre/maplibre-react-native";
-import { Button, Menu, Typography } from "heroui-native";
+import { Button, Menu, Spinner, Typography } from "heroui-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useDialogStore } from "@/core/components/dialog/dialog.store";
+import { useDrawerStore } from "@/core/components/drawer/drawer.store";
 import Icon from "@/core/components/icon";
 import { Env } from "@/shared/config/env";
 import { Dialogs } from "@/shared/constants/dialog.registry";
+import { Drawers } from "@/shared/constants/drawer.registry";
 import { Icons } from "@/shared/constants/icons/icons";
 import type { Place } from "./geocoding";
+import ItineraryLayer from "./itinerary.layer";
+import { itineraryBounds } from "./otp-geometry";
 import type { PlacePickerField } from "./place-picker.dialog";
-import { useRoutesStore } from "./routes.store";
+import { selectSelectedItinerary, useRoutesStore } from "./routes.store";
 import StopsLayer from "./stops.layer";
 import TransitLinesLayer from "./transit-lines.layer";
 
@@ -41,8 +45,10 @@ export default function MapsView() {
 	const cameraRef = useRef<CameraRef>(null);
 	const [isLocating, setIsLocating] = useState(false);
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const { origin, destination } = useRoutesStore();
+	const { origin, destination, isPlanning, planTrip } = useRoutesStore();
+	const selectedItinerary = useRoutesStore(selectSelectedItinerary);
 	const { openDialog } = useDialogStore();
+	const { openDrawer } = useDrawerStore();
 
 	const handleLocateMe = async () => {
 		if (isLocating) return;
@@ -91,6 +97,28 @@ export default function MapsView() {
 		focusCamera(origin, destination);
 	}, [origin, destination, focusCamera]);
 
+	useEffect(() => {
+		if (!selectedItinerary) return;
+		const bounds = itineraryBounds(selectedItinerary);
+		if (bounds) {
+			cameraRef.current?.fitBounds(bounds, {
+				padding: { top: 140, left: 40, right: 40, bottom: 80 },
+			});
+		}
+	}, [selectedItinerary]);
+
+	const handlePlanTrip = () => {
+		setIsMenuOpen(false);
+		// No await: the drawer observes isPlanning/planError from the store.
+		void planTrip();
+		openDrawer(Drawers.ITINERARIES, {
+			title: "Itinerarios",
+			hideFooter: true,
+			showCloseButton: true,
+			snapPoints: ["60%"],
+		});
+	};
+
 	const openPlacePicker = (field: PlacePickerField) => {
 		setIsMenuOpen(false);
 		openDialog(Dialogs.PLACE_PICKER, {
@@ -111,8 +139,9 @@ export default function MapsView() {
 
 				<UserLocation animated accuracy />
 
-				<TransitLinesLayer />
+				<TransitLinesLayer dimmed={selectedItinerary !== null} />
 				<StopsLayer />
+				<ItineraryLayer />
 
 				{origin && (
 					<Marker lngLat={origin.lngLat}>
@@ -171,8 +200,18 @@ export default function MapsView() {
 									{destination?.label ?? "Destino"}
 								</Typography>
 							</Button>
-							<Button variant="primary" isIconOnly size="sm">
-								<Icon className="text-accent-foreground" icon={Icons.CHECK} />
+							<Button
+								variant="primary"
+								isIconOnly
+								size="sm"
+								isDisabled={!origin || !destination || isPlanning}
+								onPress={handlePlanTrip}
+							>
+								{isPlanning ? (
+									<Spinner size="sm" />
+								) : (
+									<Icon className="text-accent-foreground" icon={Icons.CHECK} />
+								)}
 							</Button>
 						</View>
 					</Menu.Content>

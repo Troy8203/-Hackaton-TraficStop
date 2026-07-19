@@ -4,7 +4,11 @@ import { apolloClient } from "@/core/graphql/apollo.client";
 import { ALL_ROUTES_GEOMETRY_QUERY, type OtpRoute } from "./otp.queries";
 import { gtfsColor } from "./otp-geometry";
 
-export default function TransitLinesLayer() {
+export default function TransitLinesLayer({
+	dimmed = false,
+}: {
+	dimmed?: boolean;
+}) {
 	const [routes, setRoutes] = useState<OtpRoute[]>([]);
 
 	useEffect(() => {
@@ -64,26 +68,28 @@ export default function TransitLinesLayer() {
 				paint={{
 					"line-color": ["get", "color"],
 					"line-width": 4.5,
-					"line-opacity": 0.75,
+					"line-opacity": dimmed ? 0.12 : 0.75,
 				}}
 				layout={{ "line-cap": "round", "line-join": "round" }}
 			/>
-			<Layer
-				id="transit-lines-label"
-				type="symbol"
-				layout={{
-					"symbol-placement": "line",
-					"text-field": ["get", "name"],
-					// El estilo positron de OpenFreeMap solo sirve glyphs de Noto Sans.
-					"text-font": ["Noto Sans Bold"],
-					"text-size": 12,
-				}}
-				paint={{
-					"text-color": ["get", "color"],
-					"text-halo-color": "#ffffff",
-					"text-halo-width": 1.5,
-				}}
-			/>
+			{!dimmed && (
+				<Layer
+					id="transit-lines-label"
+					type="symbol"
+					layout={{
+						"symbol-placement": "line",
+						"text-field": ["get", "name"],
+						// El estilo positron de OpenFreeMap solo sirve glyphs de Noto Sans.
+						"text-font": ["Noto Sans Bold"],
+						"text-size": 12,
+					}}
+					paint={{
+						"text-color": ["get", "color"],
+						"text-halo-color": "#ffffff",
+						"text-halo-width": 1.5,
+					}}
+				/>
+			)}
 		</GeoJSONSource>
 	);
 }
