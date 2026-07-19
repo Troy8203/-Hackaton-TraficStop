@@ -17,7 +17,7 @@ import { Env } from "@/shared/config/env";
 import { Dialogs } from "@/shared/constants/dialog.registry";
 import { Drawers } from "@/shared/constants/drawer.registry";
 import { Icons } from "@/shared/constants/icons/icons";
-import type { Place } from "./geocoding";
+import { type Place, reversePlace } from "./geocoding";
 import ItineraryLayer from "./itinerary.layer";
 import { itineraryBounds } from "./otp-geometry";
 import type { PlacePickerField } from "./place-picker.dialog";
@@ -45,7 +45,16 @@ export default function MapsView() {
 	const cameraRef = useRef<CameraRef>(null);
 	const [isLocating, setIsLocating] = useState(false);
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const { origin, destination, isPlanning, planTrip } = useRoutesStore();
+	const {
+		origin,
+		destination,
+		isPlanning,
+		planTrip,
+		setOrigin,
+		setDestination,
+		pickingField,
+		setPickingField,
+	} = useRoutesStore();
 	const selectedItinerary = useRoutesStore(selectSelectedItinerary);
 	const { openDialog } = useDialogStore();
 	const { openDrawer } = useDrawerStore();
@@ -107,8 +116,7 @@ export default function MapsView() {
 		}
 	}, [selectedItinerary]);
 
-	const handlePlanTrip = () => {
-		setIsMenuOpen(false);
+	const openItineraries = useCallback(() => {
 		// No await: the drawer observes isPlanning/planError from the store.
 		void planTrip();
 		openDrawer(Drawers.ITINERARIES, {
@@ -117,6 +125,36 @@ export default function MapsView() {
 			showCloseButton: true,
 			snapPoints: ["60%"],
 		});
+	}, [planTrip, openDrawer]);
+
+	// Plan automatically as soon as both ends are set; the store clears the
+	// plan whenever either end changes, so this fires once per change.
+	useEffect(() => {
+		if (origin && destination) openItineraries();
+	}, [origin, destination, openItineraries]);
+
+	const handlePlanTrip = () => {
+		setIsMenuOpen(false);
+		openItineraries();
+	};
+
+	const handleMapPress = async (lngLat: [number, number]) => {
+		const { pickingField: field } = useRoutesStore.getState();
+		if (!field) return;
+		setPickingField(null);
+
+		const place: Place = (await reversePlace(lngLat).catch(() => null)) ?? {
+			id: `m:${lngLat[0].toFixed(5)},${lngLat[1].toFixed(5)}`,
+			label: `Punto (${lngLat[1].toFixed(5)}, ${lngLat[0].toFixed(5)})`,
+			lngLat,
+			source: "place",
+		};
+
+		if (field === "origin") {
+			setOrigin(place);
+		} else {
+			setDestination(place);
+		}
 	};
 
 	const openPlacePicker = (field: PlacePickerField) => {
@@ -131,7 +169,13 @@ export default function MapsView() {
 
 	return (
 		<View className="flex-1 overflow-hidden rounded-t-2xl">
-			<MapLibreMap style={{ flex: 1 }} mapStyle={Env.mapStyleUrl}>
+			<MapLibreMap
+				style={{ flex: 1 }}
+				mapStyle={Env.mapStyleUrl}
+				onPress={(event) => {
+					void handleMapPress(event.nativeEvent.lngLat);
+				}}
+			>
 				<Camera
 					ref={cameraRef}
 					initialViewState={{ center: INITIAL_CENTER, zoom: INITIAL_ZOOM }}
@@ -156,8 +200,25 @@ export default function MapsView() {
 				)}
 			</MapLibreMap>
 
+			{pickingField && (
+				<View className="absolute top-2 left-2 right-2 flex-row items-center gap-2 rounded-lg bg-surface p-3 shadow">
+					<Icon icon={Icons.PIN_MAP} size={18} />
+					<Typography type="body-sm" className="flex-1">
+						Toca el mapa para elegir el{" "}
+						{pickingField === "origin" ? "origen" : "destino"}
+					</Typography>
+					<Button
+						size="sm"
+						variant="ghost"
+						onPress={() => setPickingField(null)}
+					>
+						<Typography type="body-sm">Cancelar</Typography>
+					</Button>
+				</View>
+			)}
+
 			<Menu
-				className="absolute top-2 left-2"
+				className={pickingField ? "hidden" : "absolute top-2 left-2"}
 				isOpen={isMenuOpen}
 				onOpenChange={setIsMenuOpen}
 			>

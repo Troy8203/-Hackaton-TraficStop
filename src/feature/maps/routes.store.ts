@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { apolloClient } from "@/core/graphql/apollo.client";
 import type { Place } from "./geocoding";
 import { type OtpItinerary, PLAN_QUERY } from "./otp.queries";
+import type { PlacePickerField } from "./place-picker.dialog";
 
 const NUM_ITINERARIES = 7;
 
@@ -35,6 +36,8 @@ interface RoutesState {
 	selectedItineraryIndex: number | null;
 	isPlanning: boolean;
 	planError: string | null;
+	// Set while the user is choosing a position by tapping the map.
+	pickingField: PlacePickerField | null;
 
 	setOrigin: (origin: Place | null) => void;
 	setDestination: (destination: Place | null) => void;
@@ -42,6 +45,7 @@ interface RoutesState {
 	clearRoutes: () => void;
 	planTrip: () => Promise<void>;
 	selectItinerary: (index: number | null) => void;
+	setPickingField: (field: PlacePickerField | null) => void;
 }
 
 const emptyPlan = {
@@ -64,6 +68,7 @@ export const useRoutesStore = create<RoutesState>((set, get) => ({
 	selectedItineraryIndex: null,
 	isPlanning: false,
 	planError: null,
+	pickingField: null,
 
 	setOrigin: (origin) => set({ origin, ...emptyPlan }),
 	setDestination: (destination) => set({ destination, ...emptyPlan }),
@@ -122,4 +127,6 @@ export const useRoutesStore = create<RoutesState>((set, get) => ({
 	},
 
 	selectItinerary: (selectedItineraryIndex) => set({ selectedItineraryIndex }),
+
+	setPickingField: (pickingField) => set({ pickingField }),
 }));

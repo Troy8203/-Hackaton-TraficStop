@@ -1,4 +1,4 @@
-import { SearchField, Spinner, Typography } from "heroui-native";
+import { Button, SearchField, Spinner, Typography } from "heroui-native";
 import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import type { DialogPropsData } from "@/core/components/dialog/dialog.types";
@@ -22,7 +22,8 @@ export default function PlacePickerDialog({
 	onClose,
 }: DialogPropsData<PlacePickerData>) {
 	const field = data?.field ?? "destination";
-	const { origin, destination, setOrigin, setDestination } = useRoutesStore();
+	const { origin, destination, setOrigin, setDestination, setPickingField } =
+		useRoutesStore();
 	const current = field === "origin" ? origin : destination;
 
 	const bias =
@@ -48,20 +49,31 @@ export default function PlacePickerDialog({
 
 	const showEmptyHint = !isLoading && results.length === 0;
 
+	// Switches the map into pick-on-tap mode for this field.
+	const handlePickOnMap = () => {
+		setPickingField(field);
+		onClose();
+	};
+
 	return (
 		<View className="gap-3">
-			<SearchField value={query} onChange={setQuery}>
-				<SearchField.Group>
-					<SearchField.SearchIcon />
-					<SearchField.Input
-						autoFocus
-						placeholder={
-							field === "origin" ? "Buscar origen" : "Buscar destino"
-						}
-					/>
-					<SearchField.ClearButton />
-				</SearchField.Group>
-			</SearchField>
+			<View className="flex-row items-center gap-2">
+				<SearchField className="flex-1" value={query} onChange={setQuery}>
+					<SearchField.Group>
+						<SearchField.SearchIcon />
+						<SearchField.Input
+							autoFocus
+							placeholder={
+								field === "origin" ? "Buscar origen" : "Buscar destino"
+							}
+						/>
+						<SearchField.ClearButton />
+					</SearchField.Group>
+				</SearchField>
+				<Button isIconOnly variant="secondary" onPress={handlePickOnMap}>
+					<Icon icon={Icons.MAP} size={18} />
+				</Button>
+			</View>
 
 			{current && (
 				<View className="flex-row items-center gap-3 rounded-lg bg-surface px-3 py-2">

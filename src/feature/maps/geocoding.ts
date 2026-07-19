@@ -97,6 +97,38 @@ export async function searchPlaces(
 	);
 }
 
+// Reverse geocode a tapped map position. Keeps the tapped lngLat (not the
+// feature's) so the pin stays exactly where the user tapped. Photon serves
+// reverse lookups on /reverse next to the forward /api endpoint.
+export async function reversePlace(
+	lngLat: [number, number],
+	signal?: AbortSignal,
+): Promise<Place | null> {
+	const params = new URLSearchParams({
+		lat: String(lngLat[1]),
+		lon: String(lngLat[0]),
+		limit: "1",
+	});
+	const reverseUrl = Env.photonUrl.replace(/\/api\/?$/, "/reverse");
+
+	const response = await fetch(`${reverseUrl}?${params.toString()}`, {
+		signal,
+	});
+	if (!response.ok) return null;
+
+	const data: PhotonResponse = await response.json();
+	const feature = data.features?.[0];
+	if (!feature) return null;
+
+	return {
+		id: `p:${feature.properties.osm_id ?? `${lngLat[0]},${lngLat[1]}`}`,
+		label: buildLabel(feature.properties),
+		sublabel: buildSublabel(feature.properties),
+		lngLat,
+		source: "place",
+	};
+}
+
 // OTP's `stops(name:)` only matches name PREFIXES ("Av" finds "Av. Simón
 // Bolivar" but "simon" finds nothing), so instead we load the full stop list
 // once (~310 stops in this feed) and substring-filter locally. Apollo's
