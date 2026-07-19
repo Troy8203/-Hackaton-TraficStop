@@ -18,6 +18,8 @@ import { Icons } from "@/shared/constants/icons/icons";
 import type { Place } from "./geocoding";
 import type { PlacePickerField } from "./place-picker.dialog";
 import { useRoutesStore } from "./routes.store";
+import StopsLayer from "./stops.layer";
+import TransitLinesLayer from "./transit-lines.layer";
 
 const INITIAL_CENTER: [number, number] = [-68.1339538, -16.4954001];
 const INITIAL_ZOOM = 14;
@@ -108,6 +110,9 @@ export default function MapsView() {
 				/>
 
 				<UserLocation animated accuracy />
+
+				<TransitLinesLayer />
+				<StopsLayer />
 
 				{origin && (
 					<Marker lngLat={origin.lngLat}>
