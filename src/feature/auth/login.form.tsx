@@ -1,57 +1,48 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { Button } from "heroui-native";
 import { useForm } from "react-hook-form";
 import { View } from "react-native";
 import { InputBaseForm } from "@/core/components/form/input-form";
-import { type LoginFormSchema, loginSchema } from "@/feature/auth/auth.schema";
+import {
+	type UserNameSchema,
+	userNameSchema,
+} from "@/feature/auth/auth.schema";
+import { saveUserName } from "@/feature/auth/use-user-name";
 import { appRoutes } from "@/shared/routes";
 
-export default function LoginForm() {
-	const { control, handleSubmit } = useForm<LoginFormSchema>({
-		resolver: zodResolver(loginSchema),
+export default function UserNameForm() {
+	const { control, handleSubmit } = useForm<UserNameSchema>({
+		resolver: zodResolver(userNameSchema),
 		defaultValues: {
 			userName: "",
-			userAge: "",
 		},
 	});
 
-	const handleLogin = async (data: LoginFormSchema) => {
-		await AsyncStorage.setItem("userName", data.userName);
-		await AsyncStorage.setItem("userAge", data.userAge);
-
-		//TODO: replace with actual token
-		await SecureStore.setItemAsync("accessToken", "fake-token-123");
+	const handleStart = async (data: UserNameSchema) => {
+		await saveUserName(data.userName);
+		// Local session flag only — there is no backend account.
+		await SecureStore.setItemAsync("accessToken", "local-session");
 		router.replace(appRoutes.tabs.root);
 	};
+
 	return (
-		<View className="w-full max-w-xs">
+		<View className="w-full gap-2">
 			<InputBaseForm
 				control={control}
 				name="userName"
-				label="User Name"
-				placeholder="Enter your name"
+				label="Nombre"
+				placeholder="Escribe tu nombre"
 				autoCapitalize="words"
 				isRequired
 			/>
-
-			<InputBaseForm
-				control={control}
-				name="userAge"
-				label="Age"
-				placeholder="Enter your age"
-				keyboardType="numeric"
-				isRequired
-			/>
-
 			<Button
 				className="mt-2"
-				onPress={handleSubmit(handleLogin)}
+				onPress={handleSubmit(handleStart)}
 				variant="primary"
 			>
-				Login
+				Comenzar
 			</Button>
 		</View>
 	);

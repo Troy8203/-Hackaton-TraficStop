@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { View } from "react-native";
 import type { DialogPropsData } from "@/core/components/dialog/dialog.types";
 import { InputBaseForm } from "@/core/components/form/input-form";
-import { type ChangeNameSchema, changeNameSchema } from "./auth.schema";
+import { type UserNameSchema, userNameSchema } from "./auth.schema";
 import { saveUserName } from "./use-user-name";
 
 export interface ChangeNameData {
@@ -15,14 +15,14 @@ export default function ChangeNameDialog({
 	data,
 	onClose,
 }: DialogPropsData<ChangeNameData>) {
-	const { control, handleSubmit } = useForm<ChangeNameSchema>({
-		resolver: zodResolver(changeNameSchema),
+	const { control, handleSubmit } = useForm<UserNameSchema>({
+		resolver: zodResolver(userNameSchema),
 		defaultValues: {
 			userName: data?.currentName ?? "",
 		},
 	});
 
-	const handleSave = async (values: ChangeNameSchema) => {
+	const handleSave = async (values: UserNameSchema) => {
 		await saveUserName(values.userName);
 		onClose();
 	};

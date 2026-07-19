@@ -14,6 +14,7 @@ export default function TabsLayout(): JSX.Element {
 		<Tabs
 			screenOptions={{
 				headerShown: false,
+				animation: 'fade',
 				tabBarActiveTintColor: activeColor,
 				tabBarInactiveTintColor: inactiveColor,
 				tabBarStyle: {
@@ -25,7 +26,7 @@ export default function TabsLayout(): JSX.Element {
 			<Tabs.Screen
 				name="index"
 				options={{
-					title: "Home",
+					title: "Inicio",
 					tabBarIcon: ({ color }) => (
 						<Icon icon={Icons.HOME} style={{ color }} />
 					),
@@ -34,7 +35,7 @@ export default function TabsLayout(): JSX.Element {
 			<Tabs.Screen
 				name="maps"
 				options={{
-					title: "Maps",
+					title: "Mapa",
 					tabBarIcon: ({ color }) => (
 						<Icon icon={Icons.MAP} style={{ color }} />
 					),
@@ -43,7 +44,7 @@ export default function TabsLayout(): JSX.Element {
 			<Tabs.Screen
 				name="settings"
 				options={{
-					title: "Settings",
+					title: "Ajustes",
 					tabBarIcon: ({ color }) => (
 						<Icon icon={Icons.SETTINGS} style={{ color }} />
 					),
