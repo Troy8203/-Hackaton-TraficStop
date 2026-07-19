@@ -10,3 +10,7 @@ export const loginSchema = z.object({
 });
 
 export type LoginFormSchema = z.infer<typeof loginSchema>;
+
+export const changeNameSchema = loginSchema.pick({ userName: true });
+
+export type ChangeNameSchema = z.infer<typeof changeNameSchema>;
