@@ -1,48 +1,48 @@
 {
-  "expo": {
-    "name": "Traffic",
-    "slug": "traffic",
-    "version": "0.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "heroui-native-app",
-    "userInterfaceStyle": "automatic",
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "predictiveBackGestureEnabled": false,
-      "package": "com.troy8203.traffic"
-    },
-    "plugins": [
-      "expo-router",
-      "expo-font",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/images/splash.png",
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
-        }
-      ],
-      "expo-secure-store",
-      "expo-status-bar",
-      "expo-dev-client",
-      "@maplibre/maplibre-react-native"
-    ],
-    "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    },
-    "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "fb1f3722-b7c0-4abc-8e61-f1f625408e15"
-      }
-    }
-  }
+	"expo": {
+		"name": "Traffic",
+		"slug": "traffic",
+		"version": "0.0.0",
+		"orientation": "portrait",
+		"icon": "./assets/images/icon.png",
+		"scheme": "heroui-native-app",
+		"userInterfaceStyle": "automatic",
+		"ios": {
+			"supportsTablet": true
+		},
+		"android": {
+			"adaptiveIcon": {
+				"foregroundImage": "./assets/images/adaptive-icon.png",
+				"backgroundColor": "#ffffff"
+			},
+			"predictiveBackGestureEnabled": false,
+			"package": "com.troy8203.traffic"
+		},
+		"plugins": [
+			"expo-router",
+			"expo-font",
+			[
+				"expo-splash-screen",
+				{
+					"image": "./assets/images/splash.png",
+					"resizeMode": "contain",
+					"backgroundColor": "#ffffff"
+				}
+			],
+			"expo-secure-store",
+			"expo-status-bar",
+			"expo-dev-client",
+			"@maplibre/maplibre-react-native"
+		],
+		"experiments": {
+			"typedRoutes": true,
+			"reactCompiler": true
+		},
+		"extra": {
+			"router": {},
+			"eas": {
+				"projectId": "fb1f3722-b7c0-4abc-8e61-f1f625408e15"
+			}
+		}
+	}
 }
