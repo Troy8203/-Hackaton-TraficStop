@@ -1,46 +1,37 @@
-# Welcome to your HeroUI Native app 👋
+# Aplicación Móvil Transit Stop
 
-This is an [Expo](https://expo.dev) project preconfigured with
-[HeroUI Native](https://heroui.com/docs/native), [Uniwind](https://docs.uniwind.dev)
-(Tailwind CSS for React Native), and [Expo Router](https://docs.expo.dev/router/introduction)
-with a bottom-tab layout.
+![React Native](https://img.shields.io/badge/React%20Native-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Expo](https://img.shields.io/badge/Expo-000020?style=flat&logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-FF6164?style=flat&logo=bun&logoColor=white)
 
-## Get started
+## ¿De qué trata?
 
-1. Install dependencies
+Aplicación móvil de transporte público que muestra rutas en un mapa y calcula las rutas más óptimas para llegar a tu destino. El mapeo y el cálculo de rutas óptimas se realizan en el backend de este repositorio: [Hackaton-OpenTripPlanner](https://github.com/Troy8203/Hackaton-OpenTripPlanner).
 
-   ```bash
-   npm install
-   ```
+## Tecnología
 
-2. Start the app
+- **React Native + Expo** (Expo Router para navegación por archivos)
+- **TypeScript** en modo estricto
+- **MapLibre** para el mapa
+- **Apollo Client + GraphQL** para consultar el servidor de rutas (OpenTripPlanner)
+- **Uniwind / Tailwind CSS** + **HeroUI Native** para la UI
+- **Zustand** para estado global y **Bun** como runtime/gestor de paquetes
 
-   ```bash
-   npx expo start
-   ```
+## Arquitectura
 
-In the output, you'll find options to open the app in a
+```
+src/
+├── app/        # Pantallas y navegación (auth, onboarding, tabs)
+├── feature/    # Módulos por funcionalidad (auth, maps)
+├── core/       # Componentes base, hooks y cliente GraphQL
+└── shared/     # Componentes, configuración, constantes e íconos comunes
+```
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Empezar
 
-You can start developing by editing the files inside the **src/app** directory. The tabs themselves live under `src/app/(tabs)/`. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## What's preconfigured
-
-- **HeroUI Native** (`heroui-native`) wrapped in `HeroUINativeProvider` and `GestureHandlerRootView` in `src/app/_layout.tsx`
-- **Uniwind** + **Tailwind CSS** wired through `metro.config.js` and `src/global.css`
-- All HeroUI Native mandatory peer dependencies: `react-native-reanimated`, `react-native-gesture-handler`, `react-native-worklets`, `react-native-safe-area-context`, `react-native-svg`, `react-native-screens`
-- `@gorhom/bottom-sheet` for bottom-sheet UIs
-- `@expo/vector-icons` (Ionicons) for tab bar icons
-- TypeScript with `strict: true` and `@/*` path alias to `./src/*`
-- React Compiler enabled
-
-## Learn more
-
-- [HeroUI Native components](https://heroui.com/docs/native) — full component reference
-- [Expo documentation](https://docs.expo.dev/) — Expo fundamentals and guides
-- [Uniwind documentation](https://docs.uniwind.dev) — Tailwind for React Native
-- [Expo Router](https://docs.expo.dev/router/introduction) — file-based routing
+```bash
+bun install
+bun run android   # o: bun run start
+```
